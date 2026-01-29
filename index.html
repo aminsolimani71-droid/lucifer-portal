@@ -1,19 +1,77 @@
 <!DOCTYPE html>
-<html>
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        body { background: #000; color: #d4af37; font-family: monospace; text-align: center; padding-top: 100px; }
-        .gate { border: 2px solid #d4af37; padding: 20px; display: inline-block; box-shadow: 0 0 20px #d4af37; }
+        body { background-color: #050505; color: #00ff41; font-family: 'Courier New', monospace; padding: 20px; text-align: center; }
+        .monitor-box { border: 1px solid #00ff41; padding: 20px; border-radius: 10px; background: rgba(0, 20, 0, 0.8); box-shadow: 0 0 15px rgba(0, 255, 65, 0.2); max-width: 400px; margin: 20px auto; }
+        h1 { margin: 0; font-size: 20px; letter-spacing: 2px; text-shadow: 0 0 5px #00ff41; }
+        .stat-row { margin: 25px 0; text-align: right; }
+        .label { font-size: 14px; color: #fff; margin-bottom: 5px; display: block; }
+        .bar-container { background: #111; height: 15px; border-radius: 5px; border: 1px solid #333; overflow: hidden; position: relative; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, #00ff41, #008f11); width: 0%; transition: width 1.5s ease-out; }
+        .value-text { position: absolute; left: 5px; top: 0; font-size: 10px; color: #fff; line-height: 15px; }
+        .blink { animation: blinker 2s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
     </style>
 </head>
 <body>
-    <div class="gate">
-        <h1>🔱 LUCIFER PORTAL 🔱</h1>
-        <p>وضعیت: <span style="color: #0f0;">ACTIVE</span></p>
+
+    <div class="monitor-box">
+        <h1>LUCIFER SYSTEM <span class="blink">●</span></h1>
+        <p style="font-size: 10px; color: #555;">RESOURCE_MONITOR // V6.6</p>
+        <hr style="border-color: #004400;">
+
+        <div class="stat-row">
+            <span class="label">💻 بار پردازنده (CPU)</span>
+            <div class="bar-container">
+                <div class="bar-fill" id="cpu-bar"></div>
+                <span class="value-text" id="cpu-text">0%</span>
+            </div>
+        </div>
+
+        <div class="stat-row">
+            <span class="label">🧠 حافظه موقت (RAM)</span>
+            <div class="bar-container">
+                <div class="bar-fill" id="ram-bar"></div>
+                <span class="value-text" id="ram-text">0%</span>
+            </div>
+        </div>
+
+        <div class="stat-row">
+            <span class="label">💾 فضای ذخیره‌سازی (DISK)</span>
+            <div class="bar-container">
+                <div class="bar-fill" id="disk-bar"></div>
+                <span class="value-text" id="disk-text">0%</span>
+            </div>
+        </div>
+
+        <button onclick="Telegram.WebApp.close()" style="background: #003300; color: #00ff41; border: 1px solid #00ff41; padding: 10px 30px; margin-top: 20px; cursor: pointer;">بستن پنل</button>
     </div>
+
     <script>
+        // دریافت اطلاعات از لینک ارسالی توسط ربات
+        const params = new URLSearchParams(window.location.search);
+        
+        function updateStat(id, val) {
+            // اگر دیتا نباشد، صفر نشان بده
+            const value = val ? val : 0;
+            document.getElementById(id + '-bar').style.width = value + '%';
+            document.getElementById(id + '-text').innerText = value + '%';
+            
+            // تغییر رنگ اگر فشار زیاد باشد
+            if(value > 80) {
+                document.getElementById(id + '-bar').style.background = 'red';
+            }
+        }
+
+        // مقداردهی اولیه با دیتای واقعی ترموکس
+        updateStat('cpu', params.get('cpu'));
+        updateStat('ram', params.get('ram'));
+        updateStat('disk', params.get('disk'));
+
         Telegram.WebApp.ready();
         Telegram.WebApp.expand();
     </script>
